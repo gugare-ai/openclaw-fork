@@ -21,6 +21,12 @@ jobs:
     permissions:
       contents: read
       packages: write
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+      image: ${{ steps.meta.outputs.image }}
+      digest: ${{ steps.build.outputs.digest }}
+      image_ref: ${{ steps.provenance.outputs.image_ref }}
+      source_sha: ${{ steps.provenance.outputs.source_sha }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -53,6 +59,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and push deploy image
+        id: build
         uses: docker/build-push-action@v6
         with:
           context: .
@@ -60,3 +67,44 @@ jobs:
           provenance: false
           push: true
           tags: ${{ steps.meta.outputs.image }}
+
+      - name: Record deploy provenance
+        id: provenance
+        shell: bash
+        run: |
+          set -euo pipefail
+          digest="${{ steps.build.outputs.digest }}"
+          if [ -z "$digest" ]; then
+            echo "Missing image digest from build step" >&2
+            exit 1
+          fi
+
+          image_ref="${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@$digest"
+          source_sha="$(git rev-parse HEAD)"
+
+          mkdir -p dist
+          cat > dist/deploy-provenance.txt <<EOF
+          tag=${{ steps.meta.outputs.tag }}
+          image=${{ steps.meta.outputs.image }}
+          digest=$digest
+          image_ref=$image_ref
+          source_sha=$source_sha
+          EOF
+
+          echo "image_ref=$image_ref" >> "$GITHUB_OUTPUT"
+          echo "source_sha=$source_sha" >> "$GITHUB_OUTPUT"
+
+          {
+            echo "### Deploy image provenance"
+            echo
+            echo "- tag: \`${{ steps.meta.outputs.tag }}\`"
+            echo "- digest: \`$digest\`"
+            echo "- image ref: \`$image_ref\`"
+            echo "- source sha: \`$source_sha\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload deploy provenance
+        uses: actions/upload-artifact@v4
+        with:
+          name: deploy-provenance-${{ steps.meta.outputs.tag }}
+          path: dist/deploy-provenance.txt
