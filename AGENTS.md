@@ -11,6 +11,15 @@
 - Security advisory analysis: before triage/severity decisions, read `SECURITY.md` to align with OpenClaw's trust model and design boundaries.
 - Do not edit files covered by security-focused `CODEOWNERS` rules unless a listed owner explicitly asked for the change or is already reviewing it with you. Treat those paths as restricted surfaces, not drive-by cleanup.
 
+## Worktree Discipline
+
+- Applies to Codex, Claude, OpenClaw main-agent, and humans doing assisted edits.
+- Keep the local `main` worktree reviewable. Do not mix unrelated dirty changes into the same task.
+- Use one branch or `git worktree` per task. If the current tree already has unrelated modifications, create a clean worktree from `origin/main` before coding.
+- Stage only the files for the active task. Always inspect `git status --short` before `git add` or `git commit`.
+- Never cut deploy tags, release tags, or hotfix builds from a dirty tree. Build them from a clean branch/worktree that contains only the intended rollout patch.
+- If another agent left unrelated edits in your tree, do not revert them unless explicitly asked. Move your task to a clean worktree instead.
+
 ## Auto-close labels (issues and PRs)
 
 - If an issue/PR matches one of the reasons below, apply the label and let `.github/workflows/auto-response.yml` handle comment/close/lock.

@@ -103,6 +103,14 @@ Welcome to the lobster tank! 🦞
 - Use American English spelling and grammar in code, comments, docs, and UI strings
 - Do not edit files covered by `CODEOWNERS` security ownership unless a listed owner explicitly asked for the change or is already reviewing it with you. Treat those paths as restricted review surfaces, not opportunistic cleanup targets.
 
+## Keep Worktrees Clean
+
+- Use one branch or `git worktree` per task.
+- If your current tree has unrelated local edits, start a clean worktree from `origin/main` instead of piling more changes onto it.
+- Stage and commit only the files for the task you are actively shipping.
+- Never create deploy tags from a dirty tree. Tag only a clean commit that contains the intended rollout patch.
+- If you use an AI coding agent, give it the same rules: inspect `git status`, avoid reverting unrelated work, and move deployment hotfixes into a clean worktree when needed.
+
 ## Review Conversations Are Author-Owned
 
 If a review bot leaves review conversations on your PR, you are expected to handle the follow-through:
