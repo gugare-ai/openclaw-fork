@@ -52,6 +52,11 @@ export const CORE_CLI_COMMAND_DESCRIPTORS = [
     hasSubcommands: false,
   },
   {
+    name: "bootstrap-lint",
+    description: "Inspect workspace bootstrap files for always-on context waste",
+    hasSubcommands: false,
+  },
+  {
     name: "message",
     description: "Send, read, and manage messages",
     hasSubcommands: true,

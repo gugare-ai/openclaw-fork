@@ -20,6 +20,7 @@ This page describes the current CLI behavior. If commands change, update this do
 - [`doctor`](/cli/doctor)
 - [`dashboard`](/cli/dashboard)
 - [`backup`](/cli/backup)
+- [`bootstrap-lint`](/cli/bootstrap-lint)
 - [`reset`](/cli/reset)
 - [`uninstall`](/cli/uninstall)
 - [`update`](/cli/update)
@@ -107,6 +108,7 @@ openclaw [--dev] [--profile <name>] <command>
   backup
     create
     verify
+  bootstrap-lint
   security
     audit
   secrets

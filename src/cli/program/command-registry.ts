@@ -137,6 +137,19 @@ const coreEntries: CoreCliEntry[] = [
   {
     commands: [
       {
+        name: "bootstrap-lint",
+        description: "Inspect workspace bootstrap files for always-on context waste",
+        hasSubcommands: false,
+      },
+    ],
+    register: async ({ program }) => {
+      const mod = await import("./register.bootstrap-lint.js");
+      mod.registerBootstrapLintCommand(program);
+    },
+  },
+  {
+    commands: [
+      {
         name: "message",
         description: "Send, read, and manage messages",
         hasSubcommands: true,
