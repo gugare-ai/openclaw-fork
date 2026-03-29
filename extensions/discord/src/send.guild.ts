@@ -12,6 +12,8 @@ import type {
   DiscordModerationTarget,
   DiscordReactOpts,
   DiscordRoleChange,
+  DiscordRoleCreate,
+  DiscordRoleEdit,
   DiscordTimeoutTarget,
 } from "./send.types.js";
 
@@ -135,6 +137,61 @@ export async function banMemberDiscord(
       : undefined,
   });
   return { ok: true };
+}
+
+export async function createRoleDiscord(
+  payload: DiscordRoleCreate,
+  opts: DiscordReactOpts = {},
+): Promise<APIRole> {
+  const rest = resolveDiscordRest(opts);
+  const body: Record<string, unknown> = { name: payload.name };
+  if (payload.color !== undefined) {
+    body.color = payload.color;
+  }
+  if (payload.hoist !== undefined) {
+    body.hoist = payload.hoist;
+  }
+  if (payload.mentionable !== undefined) {
+    body.mentionable = payload.mentionable;
+  }
+  if (payload.permissions !== undefined) {
+    body.permissions = payload.permissions;
+  }
+  return (await rest.post(Routes.guildRoles(payload.guildId), { body })) as APIRole;
+}
+
+export async function editRoleDiscord(
+  payload: DiscordRoleEdit,
+  opts: DiscordReactOpts = {},
+): Promise<APIRole> {
+  const rest = resolveDiscordRest(opts);
+  const body: Record<string, unknown> = {};
+  if (payload.name !== undefined) {
+    body.name = payload.name;
+  }
+  if (payload.color !== undefined) {
+    body.color = payload.color;
+  }
+  if (payload.hoist !== undefined) {
+    body.hoist = payload.hoist;
+  }
+  if (payload.mentionable !== undefined) {
+    body.mentionable = payload.mentionable;
+  }
+  if (payload.permissions !== undefined) {
+    body.permissions = payload.permissions;
+  }
+  return (await rest.patch(Routes.guildRole(payload.guildId, payload.roleId), { body })) as APIRole;
+}
+
+export async function deleteRoleDiscord(
+  guildId: string,
+  roleId: string,
+  opts: DiscordReactOpts = {},
+) {
+  const rest = resolveDiscordRest(opts);
+  await rest.delete(Routes.guildRole(guildId, roleId));
+  return { ok: true, roleId };
 }
 
 // Channel management functions

@@ -129,6 +129,63 @@ export async function tryHandleDiscordMessageActionGuildAdmin(params: {
     );
   }
 
+  if (action === "role-create") {
+    const guildId = readStringParam(actionParams, "guildId", { required: true });
+    const name = readStringParam(actionParams, "name", { required: true });
+    const color = readNumberParam(actionParams, "color", { integer: true });
+    const hoist = typeof actionParams.hoist === "boolean" ? actionParams.hoist : undefined;
+    const mentionable =
+      typeof actionParams.mentionable === "boolean" ? actionParams.mentionable : undefined;
+    const permissions = readStringParam(actionParams, "permissions");
+    return await handleDiscordAction(
+      {
+        action: "roleCreate",
+        accountId: accountId ?? undefined,
+        guildId,
+        name,
+        color: color ?? undefined,
+        hoist,
+        mentionable,
+        permissions: permissions ?? undefined,
+      },
+      cfg,
+    );
+  }
+
+  if (action === "role-edit") {
+    const guildId = readStringParam(actionParams, "guildId", { required: true });
+    const roleId = readStringParam(actionParams, "roleId", { required: true });
+    const name = readStringParam(actionParams, "name");
+    const color = readNumberParam(actionParams, "color", { integer: true });
+    const hoist = typeof actionParams.hoist === "boolean" ? actionParams.hoist : undefined;
+    const mentionable =
+      typeof actionParams.mentionable === "boolean" ? actionParams.mentionable : undefined;
+    const permissions = readStringParam(actionParams, "permissions");
+    return await handleDiscordAction(
+      {
+        action: "roleEdit",
+        accountId: accountId ?? undefined,
+        guildId,
+        roleId,
+        name: name ?? undefined,
+        color: color ?? undefined,
+        hoist,
+        mentionable,
+        permissions: permissions ?? undefined,
+      },
+      cfg,
+    );
+  }
+
+  if (action === "role-delete") {
+    const guildId = readStringParam(actionParams, "guildId", { required: true });
+    const roleId = readStringParam(actionParams, "roleId", { required: true });
+    return await handleDiscordAction(
+      { action: "roleDelete", accountId: accountId ?? undefined, guildId, roleId },
+      cfg,
+    );
+  }
+
   if (action === "channel-info") {
     const channelId = readStringParam(actionParams, "channelId", {
       required: true,
@@ -297,6 +354,40 @@ export async function tryHandleDiscordMessageActionGuildAdmin(params: {
     });
     return await handleDiscordAction(
       { action: "categoryDelete", accountId: accountId ?? undefined, categoryId },
+      cfg,
+    );
+  }
+
+  if (action === "channel-permission-set") {
+    const channelId = readStringParam(actionParams, "channelId", { required: true });
+    const targetId = readStringParam(actionParams, "targetId", { required: true });
+    const targetType = readStringParam(actionParams, "targetType", { required: true });
+    const allow = readStringParam(actionParams, "allow");
+    const deny = readStringParam(actionParams, "deny");
+    return await handleDiscordAction(
+      {
+        action: "channelPermissionSet",
+        accountId: accountId ?? undefined,
+        channelId,
+        targetId,
+        targetType,
+        allow: allow ?? undefined,
+        deny: deny ?? undefined,
+      },
+      cfg,
+    );
+  }
+
+  if (action === "channel-permission-remove") {
+    const channelId = readStringParam(actionParams, "channelId", { required: true });
+    const targetId = readStringParam(actionParams, "targetId", { required: true });
+    return await handleDiscordAction(
+      {
+        action: "channelPermissionRemove",
+        accountId: accountId ?? undefined,
+        channelId,
+        targetId,
+      },
       cfg,
     );
   }

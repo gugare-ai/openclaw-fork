@@ -3,9 +3,12 @@ import type { DiscordActionConfig } from "../../config/config.js";
 import {
   addRoleDiscord,
   createChannelDiscord,
+  createRoleDiscord,
   createScheduledEventDiscord,
   deleteChannelDiscord,
+  deleteRoleDiscord,
   editChannelDiscord,
+  editRoleDiscord,
   fetchChannelInfoDiscord,
   fetchMemberInfoDiscord,
   fetchRoleInfoDiscord,
@@ -194,6 +197,84 @@ export async function handleDiscordGuildAction(
       }
       await runRoleMutation({ accountId, values: params, mutate: removeRoleDiscord });
       return jsonResult({ ok: true });
+    }
+    case "roleCreate": {
+      if (!isActionEnabled("roles", false)) {
+        throw new Error("Discord role changes are disabled.");
+      }
+      const guildId = readStringParam(params, "guildId", { required: true });
+      const name = readStringParam(params, "name", { required: true });
+      const color = readNumberParam(params, "color", { integer: true });
+      const hoist = typeof params.hoist === "boolean" ? params.hoist : undefined;
+      const mentionable = typeof params.mentionable === "boolean" ? params.mentionable : undefined;
+      const permissions = readStringParam(params, "permissions");
+      const role = accountId
+        ? await createRoleDiscord(
+            {
+              guildId,
+              name,
+              color: color ?? undefined,
+              hoist,
+              mentionable,
+              permissions: permissions ?? undefined,
+            },
+            { accountId },
+          )
+        : await createRoleDiscord({
+            guildId,
+            name,
+            color: color ?? undefined,
+            hoist,
+            mentionable,
+            permissions: permissions ?? undefined,
+          });
+      return jsonResult({ ok: true, role });
+    }
+    case "roleEdit": {
+      if (!isActionEnabled("roles", false)) {
+        throw new Error("Discord role changes are disabled.");
+      }
+      const guildId = readStringParam(params, "guildId", { required: true });
+      const roleId = readStringParam(params, "roleId", { required: true });
+      const name = readStringParam(params, "name");
+      const color = readNumberParam(params, "color", { integer: true });
+      const hoist = typeof params.hoist === "boolean" ? params.hoist : undefined;
+      const mentionable = typeof params.mentionable === "boolean" ? params.mentionable : undefined;
+      const permissions = readStringParam(params, "permissions");
+      const role = accountId
+        ? await editRoleDiscord(
+            {
+              guildId,
+              roleId,
+              name: name ?? undefined,
+              color: color ?? undefined,
+              hoist,
+              mentionable,
+              permissions: permissions ?? undefined,
+            },
+            { accountId },
+          )
+        : await editRoleDiscord({
+            guildId,
+            roleId,
+            name: name ?? undefined,
+            color: color ?? undefined,
+            hoist,
+            mentionable,
+            permissions: permissions ?? undefined,
+          });
+      return jsonResult({ ok: true, role });
+    }
+    case "roleDelete": {
+      if (!isActionEnabled("roles", false)) {
+        throw new Error("Discord role changes are disabled.");
+      }
+      const guildId = readStringParam(params, "guildId", { required: true });
+      const roleId = readStringParam(params, "roleId", { required: true });
+      const result = accountId
+        ? await deleteRoleDiscord(guildId, roleId, { accountId })
+        : await deleteRoleDiscord(guildId, roleId);
+      return jsonResult(result);
     }
     case "channelInfo": {
       if (!isActionEnabled("channelInfo")) {
