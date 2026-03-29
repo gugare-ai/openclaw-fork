@@ -1,7 +1,7 @@
 import { PermissionFlagsBits } from "discord-api-types/v10";
 import { readNumberParam, readStringParam } from "./common.js";
 
-export type DiscordModerationAction = "timeout" | "kick" | "ban";
+export type DiscordModerationAction = "timeout" | "untimeout" | "kick" | "ban";
 
 export type DiscordModerationCommand = {
   action: DiscordModerationAction;
@@ -15,12 +15,13 @@ export type DiscordModerationCommand = {
 
 const moderationPermissions: Record<DiscordModerationAction, bigint> = {
   timeout: PermissionFlagsBits.ModerateMembers,
+  untimeout: PermissionFlagsBits.ModerateMembers,
   kick: PermissionFlagsBits.KickMembers,
   ban: PermissionFlagsBits.BanMembers,
 };
 
 export function isDiscordModerationAction(action: string): action is DiscordModerationAction {
-  return action === "timeout" || action === "kick" || action === "ban";
+  return action === "timeout" || action === "untimeout" || action === "kick" || action === "ban";
 }
 
 export function requiredGuildPermissionForModerationAction(

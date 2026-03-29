@@ -75,6 +75,9 @@ export const discordMessageActions: ChannelMessageActionAdapter = {
     if (isEnabled("roles", false)) {
       actions.add("role-add");
       actions.add("role-remove");
+      actions.add("role-create");
+      actions.add("role-edit");
+      actions.add("role-delete");
     }
     if (isEnabled("channelInfo")) {
       actions.add("channel-info");
@@ -88,6 +91,8 @@ export const discordMessageActions: ChannelMessageActionAdapter = {
       actions.add("category-create");
       actions.add("category-edit");
       actions.add("category-delete");
+      actions.add("channel-permission-set");
+      actions.add("channel-permission-remove");
     }
     if (isEnabled("voiceStatus")) {
       actions.add("voice-status");
@@ -98,6 +103,7 @@ export const discordMessageActions: ChannelMessageActionAdapter = {
     }
     if (isEnabled("moderation", false)) {
       actions.add("timeout");
+      actions.add("untimeout");
       actions.add("kick");
       actions.add("ban");
     }

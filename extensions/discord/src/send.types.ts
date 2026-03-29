@@ -174,3 +174,22 @@ export type DiscordChannelPermissionSet = {
   allow?: string;
   deny?: string;
 };
+
+export type DiscordRoleCreate = {
+  guildId: string;
+  name: string;
+  color?: number;
+  hoist?: boolean;
+  mentionable?: boolean;
+  permissions?: string;
+};
+
+export type DiscordRoleEdit = {
+  guildId: string;
+  roleId: string;
+  name?: string;
+  color?: number;
+  hoist?: boolean;
+  mentionable?: boolean;
+  permissions?: string;
+};

@@ -35,6 +35,9 @@ const guildActions = new Set([
   "stickerUpload",
   "roleAdd",
   "roleRemove",
+  "roleCreate",
+  "roleEdit",
+  "roleDelete",
   "channelInfo",
   "channelList",
   "voiceStatus",
@@ -51,7 +54,7 @@ const guildActions = new Set([
   "channelPermissionRemove",
 ]);
 
-const moderationActions = new Set(["timeout", "kick", "ban"]);
+const moderationActions = new Set(["timeout", "untimeout", "kick", "ban"]);
 
 const presenceActions = new Set(["setPresence"]);
 

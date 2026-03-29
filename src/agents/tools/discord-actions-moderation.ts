@@ -55,25 +55,18 @@ export async function handleDiscordModerationAction(
     accountId,
   });
   switch (command.action) {
+    case "untimeout":
     case "timeout": {
+      const payload = {
+        guildId: command.guildId,
+        userId: command.userId,
+        durationMinutes: command.action === "untimeout" ? undefined : command.durationMinutes,
+        until: command.action === "untimeout" ? undefined : command.until,
+        reason: command.reason,
+      };
       const member = accountId
-        ? await timeoutMemberDiscord(
-            {
-              guildId: command.guildId,
-              userId: command.userId,
-              durationMinutes: command.durationMinutes,
-              until: command.until,
-              reason: command.reason,
-            },
-            { accountId },
-          )
-        : await timeoutMemberDiscord({
-            guildId: command.guildId,
-            userId: command.userId,
-            durationMinutes: command.durationMinutes,
-            until: command.until,
-            reason: command.reason,
-          });
+        ? await timeoutMemberDiscord(payload, { accountId })
+        : await timeoutMemberDiscord(payload);
       return jsonResult({ ok: true, member });
     }
     case "kick": {
