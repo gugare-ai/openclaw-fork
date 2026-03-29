@@ -839,6 +839,32 @@ describe("monitorDiscordProvider", () => {
     expect(connectedFalse).toBeDefined();
   });
 
+  it("captures early gateway open events before lifecycle handoff", async () => {
+    const { monitorDiscordProvider } = await import("./provider.js");
+    const setStatus = vi.fn();
+    const emitter = new EventEmitter();
+    const gateway = { emitter, isConnected: false, reconnectAttempts: 0 };
+    clientGetPluginMock.mockImplementation((name: string) =>
+      name === "gateway" ? gateway : undefined,
+    );
+    clientFetchUserMock.mockImplementationOnce(async () => {
+      emitter.emit("debug", "WebSocket connection opened");
+      return { id: "bot-1", username: "Molty" };
+    });
+
+    await monitorDiscordProvider({
+      config: baseConfig(),
+      runtime: baseRuntime(),
+      setStatus,
+    });
+
+    const connectedTrue = setStatus.mock.calls.find((call) => {
+      const patch = (call[0] ?? {}) as Record<string, unknown>;
+      return patch.connected === true && patch.lastDisconnect === null;
+    });
+    expect(connectedTrue).toBeDefined();
+  });
+
   it("logs Discord startup phases and early gateway debug events", async () => {
     const { monitorDiscordProvider } = await import("./provider.js");
     const runtime = baseRuntime();

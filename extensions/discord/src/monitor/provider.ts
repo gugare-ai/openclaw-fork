@@ -115,6 +115,15 @@ async function loadDiscordVoiceRuntime(): Promise<DiscordVoiceRuntimeModule> {
   return await discordVoiceRuntimePromise;
 }
 
+function parseGatewayCloseCodeFromDebug(message: string): number | undefined {
+  const match = /code\s+(\d{3,5})/i.exec(message);
+  if (!match?.[1]) {
+    return undefined;
+  }
+  const code = Number.parseInt(match[1], 10);
+  return Number.isFinite(code) ? code : undefined;
+}
+
 function formatThreadBindingDurationForConfigLabel(durationMs: number): string {
   const label = formatThreadBindingDurationLabel(durationMs);
   return label === "disabled" ? "off" : label;
@@ -775,11 +784,29 @@ export async function monitorDiscordProvider(opts: MonitorDiscordOpts = {}) {
     const lifecycleGateway = client.getPlugin<GatewayPlugin>("gateway");
     earlyGatewayEmitter = getDiscordGatewayEmitter(lifecycleGateway);
     onEarlyGatewayDebug = (msg: unknown) => {
+      const message = String(msg);
+      const at = Date.now();
+      if (message.includes("WebSocket connection opened")) {
+        opts.setStatus?.({
+          ...createConnectedChannelStatusPatch(at),
+          lastDisconnect: null,
+        });
+      } else if (message.includes("WebSocket connection closed")) {
+        const status = parseGatewayCloseCodeFromDebug(message);
+        opts.setStatus?.({
+          connected: false,
+          lastEventAt: at,
+          lastDisconnect: {
+            at,
+            ...(status !== undefined ? { status } : {}),
+          },
+        });
+      }
       if (!isVerbose()) {
         return;
       }
       runtime.log?.(
-        `discord startup [${account.accountId}] gateway-debug ${Math.max(0, Date.now() - startupStartedAt)}ms ${String(msg)}`,
+        `discord startup [${account.accountId}] gateway-debug ${Math.max(0, at - startupStartedAt)}ms ${message}`,
       );
     };
     earlyGatewayEmitter?.on("debug", onEarlyGatewayDebug);
